@@ -1,27 +1,17 @@
-exports.isAuthenticated = (req, res, next) => {
-  if (!req.session.user) {
-    return res.status(401).json({ msg: "Unauthorized" });
+const jwt = require("jsonwebtoken");
+
+const verifyToken = (req, res, next) => {
+  const token = req.headers["authorization"];
+
+  if (!token) return res.status(401).json({ msg: "No token" });
+
+  try {
+    const decoded = jwt.verify(token.split(" ")[1], "SECRET_KEY");
+    req.user = decoded;
+    next();
+  } catch {
+    res.status(401).json({ msg: "Invalid token" });
   }
-  next();
 };
 
-exports.isStudent = (req, res, next) => {
-  if (req.session.user.role !== "student") {
-    return res.status(403).json({ msg: "Forbidden" });
-  }
-  next();
-};
-
-exports.isStaff = (req, res, next) => {
-  if (req.session.user.role !== "staff") {
-    return res.status(403).json({ msg: "Forbidden" });
-  }
-  next();
-};
-
-exports.isWarden = (req, res, next) => {
-  if (req.session.user.role !== "warden") {
-    return res.status(403).json({ msg: "Forbidden" });
-  }
-  next();
-};
+module.exports = verifyToken;
